@@ -1,0 +1,2069 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Thailand Buddhist Era (พ.ศ. = ค.ศ. + 543) bidirectional date converter, Thai ID &amp; passport expiry/age checker, and 12-month reference.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TH Buddhist Year (BE/CE)">
+  <meta property="og:description" content="Bidirectional Thai BE/CE date converter, Thai National ID &amp; passport expiry/age checker, and Thai month reference offline.">
+  <title>TH Buddhist Year (BE/CE)</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Noto Sans Thai", "Leelawadee UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="common"] { background: var(--soft); color: var(--muted) }
+.status-pill[data-status="warn"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="expired"] { background: var(--danger-soft); color: var(--danger) }
+
+.pill-action {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.era-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.era-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.era-box.active-era {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.era-tag {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.era-year {
+  font-size: clamp(1.85rem, 6vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.era-sub {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.swap-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.hero-details {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.detail-val {
+  font-size: 0.96rem;
+}
+
+.detail-mono {
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.note-banner {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.date-inputs {
+  display: grid;
+  grid-template-columns: 1.25fr 1.4fr 0.75fr;
+  gap: 10px;
+  align-items: end;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+input[type="number"], select {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+input[type="number"] {
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.tab-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tab-btn {
+  min-height: 46px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.tab-panel[hidden] { display: none }
+
+.tab-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.sub-block {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.sub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sub-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.era-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.mini-date-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 0.8fr;
+  gap: 8px;
+}
+
+.result-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.milestone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ms-chip {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.ms-chip[data-reached="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.exp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.exp-msg {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.month-table-head {
+  display: grid;
+  grid-template-columns: 2.2rem 3.8rem 1fr 1fr 3rem;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.month-table {
+  display: grid;
+  gap: 4px;
+}
+
+.month-row {
+  display: grid;
+  grid-template-columns: 2.2rem 3.8rem 1fr 1fr 3rem;
+  gap: 6px;
+  align-items: center;
+  text-align: start;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+
+.month-row[data-active="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .era-pair {
+    grid-template-columns: 1fr;
+  }
+  .swap-btn {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+  .date-inputs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .year-field {
+    grid-column: 1 / -1;
+  }
+  .mini-date-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mini-date-grid input:first-child {
+    grid-column: 1 / -1;
+  }
+  .month-table-head,
+  .month-row {
+    grid-template-columns: 1.8rem 3.2rem 1fr 0.9fr 2.6rem;
+    font-size: 0.8rem;
+    padding-inline: 8px;
+  }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  margin-bottom: .75rem;
+  background: var(--soft);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">TH Buddhist Year</strong>
+          <span class="region-badge" data-text="regionBadge">TH Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroModeLabel">BE ⇄ CE Converter</span>
+        <div class="hero-badges">
+          <span id="leapPill" class="status-pill" data-status="common">365-day Year</span>
+          <button id="todayBtn" type="button" class="pill-action" data-text="todayBtn">Today</button>
+        </div>
+      </div>
+
+      <div class="era-pair">
+        <div class="era-box era-be">
+          <span class="era-tag" data-text="beLabel">Buddhist Era (BE / พ.ศ.)</span>
+          <output id="beYearOut" class="era-year num" dir="ltr">2569</output>
+          <span id="beDateOut" class="era-sub num">27 ธ.ค. 2569</span>
+        </div>
+        <button id="swapBtn" type="button" class="swap-btn" aria-label="Swap BE and CE">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/>
+          </svg>
+        </button>
+        <div class="era-box era-ce">
+          <span class="era-tag" data-text="ceLabel">Common Era (CE / ค.ศ.)</span>
+          <output id="ceYearOut" class="era-year num" dir="ltr">2026</output>
+          <span id="ceDateOut" class="era-sub num">27 Dec 2026</span>
+        </div>
+      </div>
+
+      <div class="hero-details">
+        <div class="detail-row">
+          <span class="muted" data-text="fullThaiLabel">Thai official date</span>
+          <strong id="thaiFullOut" class="detail-val">27 ธันวาคม พ.ศ. 2569 · วันอาทิตย์</strong>
+        </div>
+        <div class="detail-row">
+          <span class="muted" data-text="formatsLabel">Standard formats</span>
+          <span id="formatsOut" class="num detail-mono" dir="ltr">27/12/2569 · 27/12/2026 · 2026-12-27</span>
+        </div>
+      </div>
+
+      <p id="pre1941Hint" class="note-banner" hidden data-text="pre1941Note"></p>
+
+      <div class="action-row">
+        <button id="copyResult" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copyResult">Copy date</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="dirLabel">Input era</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-dir="be" data-text="dirBe2ce">BE → CE (พ.ศ. → ค.ศ.)</button>
+          <button type="button" class="mode-btn" data-dir="ce" data-text="dirCe2be">CE → BE (ค.ศ. → พ.ศ.)</button>
+        </div>
+      </div>
+
+      <div class="date-inputs">
+        <div class="field year-field">
+          <label for="yearInput" class="label" data-text="yearLabel">Year</label>
+          <div class="stepper">
+            <button id="yearDown" type="button" aria-label="-1">−1</button>
+            <input id="yearInput" type="number" inputmode="numeric" min="1900" max="2743" step="1" value="2569">
+            <button id="yearUp" type="button" aria-label="+1">+1</button>
+          </div>
+        </div>
+
+        <div class="field month-field">
+          <label for="monthSelect" class="label" data-text="monthLabel">Month</label>
+          <select id="monthSelect"></select>
+        </div>
+
+        <div class="field day-field">
+          <label for="dayInput" class="label" data-text="dayLabel">Day</label>
+          <input id="dayInput" type="number" inputmode="numeric" min="1" max="31" step="1" value="27">
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="muted" data-text="presetLabel">Quick years</span>
+        <div class="pill-row">
+          <button type="button" class="pill-sm num" data-preset-ce="2025">2568 / 2025</button>
+          <button type="button" class="pill-sm num" data-preset-ce="2026">2569 / 2026</button>
+          <button type="button" class="pill-sm num" data-preset-ce="2027">2570 / 2027</button>
+          <button type="button" class="pill-sm num" data-preset-ce="2000">2543 / 2000</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card tools-card">
+      <div class="tab-row" role="tablist">
+        <button id="tabChecker" type="button" class="tab-btn" role="tab" aria-selected="true" data-text="tabChecker">ID / Passport &amp; Age</button>
+        <button id="tabMonths" type="button" class="tab-btn" role="tab" aria-selected="false" data-text="tabMonths">Thai 12 Months</button>
+      </div>
+
+      <div id="panelChecker" class="tab-panel">
+        <div class="sub-block">
+          <div class="sub-head">
+            <h2 class="sub-title" data-text="birthHeading">Birth Date → Age &amp; Thai Milestones</h2>
+            <button id="birthEraBtn" type="button" class="era-chip num">BE (พ.ศ.)</button>
+          </div>
+          <div class="mini-date-grid">
+            <input id="birthYear" type="number" inputmode="numeric" min="1900" max="2743" step="1" value="2538" aria-label="Birth year">
+            <select id="birthMonth" aria-label="Birth month"></select>
+            <input id="birthDay" type="number" inputmode="numeric" min="1" max="31" step="1" value="15" aria-label="Birth day">
+          </div>
+          <div class="result-box">
+            <strong id="ageOut" class="num"></strong>
+            <span id="idRuleOut" class="muted"></span>
+            <span id="nextBdayOut" class="muted num"></span>
+            <div class="milestone-chips">
+              <span id="ms15" class="ms-chip" data-text="milestone15">15+ Youth / Bank ID</span>
+              <span id="ms18" class="ms-chip" data-text="milestone18">18+ License / Labor</span>
+              <span id="ms20" class="ms-chip" data-text="milestone20">20+ Legal Majority (Passport)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-block">
+          <div class="sub-head">
+            <h2 class="sub-title" data-text="docHeading">Expiry Date → Thai ID / Passport Check</h2>
+            <button id="expEraBtn" type="button" class="era-chip num">BE (พ.ศ.)</button>
+          </div>
+          <div class="doc-row" role="group">
+            <button type="button" class="mode-btn" data-doc="passport" data-text="docPassport">Passport (6-mo rule)</button>
+            <button type="button" class="mode-btn" data-doc="thaiId" data-text="docThaiId">Thai ID (60-day renew)</button>
+          </div>
+          <div class="mini-date-grid">
+            <input id="expYear" type="number" inputmode="numeric" min="1900" max="2743" step="1" value="2570" aria-label="Expiry year">
+            <select id="expMonth" aria-label="Expiry month"></select>
+            <input id="expDay" type="number" inputmode="numeric" min="1" max="31" step="1" value="15" aria-label="Expiry day">
+          </div>
+          <div class="result-box exp-box">
+            <div class="exp-head">
+              <span id="expStatusPill" class="status-pill" data-status="valid">Valid</span>
+              <span id="expDatesOut" class="muted num" dir="ltr"></span>
+            </div>
+            <p id="expMsgOut" class="exp-msg"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="panelMonths" class="tab-panel" hidden>
+        <p class="muted" data-text="monthRefIntro"></p>
+        <div class="month-table-head">
+          <span data-text="colNum">#</span>
+          <span data-text="colAbbr">Abbr.</span>
+          <span data-text="colThai">Thai</span>
+          <span data-text="colEn">English</span>
+          <span data-text="colDays">Days</span>
+        </div>
+        <div id="monthTable" class="month-table"></div>
+      </div>
+
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Thai Calendar &amp; Document Constants (2025–2026)</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=th-buddhist-year&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Thailand-specific app: UI supports native Thai (th) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "TH Buddhist Year",
+    "regionBadge": "TH Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroModeLabel": "BE ⇄ CE Converter",
+    "todayBtn": "Today",
+    "leapBadge": "Leap Year (Feb 29)",
+    "commonBadge": "365-day Year",
+    "beLabel": "Buddhist Era (BE / พ.ศ.)",
+    "ceLabel": "Common Era (CE / ค.ศ.)",
+    "fullThaiLabel": "Thai official date",
+    "formatsLabel": "Standard formats",
+    "copyResult": "Copy date",
+    "copied": "Date summary copied.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "dirLabel": "Input era",
+    "dirBe2ce": "BE → CE (พ.ศ. → ค.ศ.)",
+    "dirCe2be": "CE → BE (ค.ศ. → พ.ศ.)",
+    "yearLabel": "Year",
+    "monthLabel": "Month",
+    "dayLabel": "Day",
+    "presetLabel": "Quick years",
+    "reset": "Reset",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "pre1941Note": "Historical note: Before B.E. 2484 (1941), Thailand started the new year on April 1 — Jan–Mar 1940 belonged to B.E. 2482.",
+    "tabChecker": "ID / Passport & Age",
+    "tabMonths": "Thai 12 Months",
+    "birthHeading": "Birth Date → Age & Thai Milestones",
+    "birthYearLabel": "Birth year",
+    "eraToggleBe": "BE (พ.ศ.)",
+    "eraToggleCe": "CE (ค.ศ.)",
+    "ageSummary": "{y} yrs {m} mos {d} days",
+    "ageFuture": "Future date selected",
+    "nextBirthday": "Next birthday: {ce} ({be} BE) · in {days} days",
+    "nextBirthdayToday": "Birthday today ({ce} / {be} BE)",
+    "idCardRuleUnder7": "Thai ID Card: Not yet required (starts at age 7)",
+    "idCardRuleActive": "Thai ID Card: Mandatory (ages 7–70, 8-yr renewal)",
+    "idCardRuleLifetime": "Thai ID Card: Lifetime validity (age 70+, no renewal)",
+    "idCardRuleFuture": "Thai ID Card: Enter a past birth date",
+    "milestone15": "15+ Youth / Bank ID",
+    "milestone18": "18+ License / Labor",
+    "milestone20": "20+ Legal Majority (Passport)",
+    "docHeading": "Expiry Date → Thai ID / Passport Check",
+    "docPassport": "Passport (6-mo rule)",
+    "docThaiId": "Thai ID (60-day renew)",
+    "expYearLabel": "Expiry year",
+    "statusValid": "Valid",
+    "statusWarn": "Action soon",
+    "statusExpired": "Expired",
+    "passportValidMsg": "{days} days left — meets standard 6-month travel rule ({be} BE / {ce} CE).",
+    "passportWarnMsg": "Only {days} days left — under 6 months; many destinations deny entry ({be} BE / {ce} CE).",
+    "passportExpiredMsg": "Expired {days} days ago ({be} BE / {ce} CE).",
+    "thaiIdValidMsg": "{days} days left — valid; renewable up to 60 days before expiry ({be} BE / {ce} CE).",
+    "thaiIdWarnMsg": "{days} days left — inside 60-day advance renewal window ({be} BE / {ce} CE).",
+    "thaiIdExpiredMsg": "Expired {days} days ago — renew at district office or BMA Express ({be} BE / {ce} CE).",
+    "monthRefIntro": "Tap any month row to load it above. Suffix rule: -คม (-khom) = 31 days · -ยน (-yon) = 30 days · -พันธ์ (-phan) = 28/29 days.",
+    "colNum": "#",
+    "colAbbr": "Abbr.",
+    "colThai": "Thai",
+    "colEn": "English",
+    "colDays": "Days",
+    "disclaimerShort": "Local reference only (Thailand 2025–2026 standards). Not official legal, immigration, or tax advice.",
+    "rulesHeading": "Thai Calendar & Document Constants (2025–2026)",
+    "rulesBody": "Formula: BE (พ.ศ.) = CE (ค.ศ.) + 543 (modern Jan 1 start standardized since B.E. 2484 / 1941). Thai National ID Card Act (B.E. 2554): mandatory for Thai citizens ages 7–70, valid 8 years expiring on holder's birthday, renewable within 60 days prior (lifetime at age 70+). Thai Civil & Commercial Code §19 sets legal majority at age 20 (eligible for 10-year passport without parental consent). International travel commonly requires 6+ months passport validity.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Designed specifically for Thailand (TH) Buddhist Era calendars, Thai National ID cards, and passport validity checks. All calculations run 100% locally on your device for reference only and do not constitute official legal, immigration, tax, or financial advice.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "copyTemplate": "{thFull} ({thDay})\nBE: {numBE} · CE: {numCE} · ISO: {iso}"
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "แปลง พ.ศ. ⇄ ค.ศ.",
+    "regionBadge": "เฉพาะไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้และเกณฑ์อ้างอิง",
+    "close": "ปิด",
+    "heroModeLabel": "แปลงพุทธศักราช ⇄ คริสต์ศักราช",
+    "todayBtn": "วันนี้",
+    "leapBadge": "ปีอธิกสุรทิน (29 ก.พ.)",
+    "commonBadge": "ปีปกติ 365 วัน",
+    "beLabel": "พุทธศักราช (พ.ศ. / BE)",
+    "ceLabel": "คริสต์ศักราช (ค.ศ. / CE)",
+    "fullThaiLabel": "วันที่ภาษาไทยแบบทางการ",
+    "formatsLabel": "รูปแบบตัวเลขมาตรฐาน",
+    "copyResult": "คัดลอกวันที่",
+    "copied": "คัดลอกวันที่แล้ว",
+    "copyFallback": "คัดลอกไม่สำเร็จ โปรดเลือกข้อความบนหน้าจอเพื่อคัดลอก",
+    "dirLabel": "ปฏิทินที่กรอก",
+    "dirBe2ce": "พ.ศ. → ค.ศ. (BE → CE)",
+    "dirCe2be": "ค.ศ. → พ.ศ. (CE → BE)",
+    "yearLabel": "ปี",
+    "monthLabel": "เดือน",
+    "dayLabel": "วัน",
+    "presetLabel": "ปีที่ใช้บ่อย",
+    "reset": "รีเซ็ต",
+    "resetDone": "รีเซ็ตค่าเริ่มต้นแล้ว",
+    "undo": "เลิกทำ",
+    "pre1941Note": "หมายเหตุประวัติศาสตร์: ก่อน พ.ศ. 2484 (ค.ศ. 1941) วันขึ้นปีใหม่ไทยคือ 1 เมษายน ดังนั้น ม.ค.–มี.ค. ค.ศ. 1940 จึงยังเป็น พ.ศ. 2482",
+    "tabChecker": "เช็กอายุและบัตร/พาสปอร์ต",
+    "tabMonths": "ตาราง 12 เดือนไทย",
+    "birthHeading": "วันเกิด → อายุและเกณฑ์กฎหมายไทย",
+    "birthYearLabel": "ปีเกิด",
+    "eraToggleBe": "พ.ศ. (BE)",
+    "eraToggleCe": "ค.ศ. (CE)",
+    "ageSummary": "{y} ปี {m} เดือน {d} วัน",
+    "ageFuture": "เลือกวันที่ในอนาคตอยู่",
+    "nextBirthday": "วันเกิดถัดไป: {be} พ.ศ. ({ce} ค.ศ.) · อีก {days} วัน",
+    "nextBirthdayToday": "สุขสันต์วันเกิดวันนี้ ({be} พ.ศ. / {ce} ค.ศ.)",
+    "idCardRuleUnder7": "บัตรประชาชน: ยังไม่ต้องทำ (เริ่มทำเมื่ออายุครบ 7 ปี)",
+    "idCardRuleActive": "บัตรประชาชน: ต้องมีบัตร (อายุ 7–70 ปี ต่ออายุทุก 8 ปี)",
+    "idCardRuleLifetime": "บัตรประชาชน: ใช้ได้ตลอดชีวิต (อายุ 70 ปีขึ้นไป ไม่ต้องต่อ)",
+    "idCardRuleFuture": "บัตรประชาชน: โปรดกรอกวันเกิดที่ผ่านมาแล้ว",
+    "milestone15": "15+ ทำบัตรเยาวชน/บัญชี",
+    "milestone18": "18+ ใบขับขี่/แรงงาน",
+    "milestone20": "20+ บรรลุนิติภาวะ (พาสปอร์ต)",
+    "docHeading": "วันหมดอายุ → เช็กบัตรประชาชน / พาสปอร์ต",
+    "docPassport": "พาสปอร์ต (เกณฑ์ 6 เดือน)",
+    "docThaiId": "บัตรประชาชน (ต่อล่วงหน้า 60 วัน)",
+    "expYearLabel": "ปีหมดอายุ",
+    "statusValid": "ใช้งานได้ปกติ",
+    "statusWarn": "ใกล้ครบกำหนด",
+    "statusExpired": "หมดอายุแล้ว",
+    "passportValidMsg": "เหลือ {days} วัน — ผ่านเกณฑ์เดินทาง 6 เดือน ({be} พ.ศ. / {ce} ค.ศ.)",
+    "passportWarnMsg": "เหลือเพียง {days} วัน — น้อยกว่า 6 เดือน หลายประเทศไม่อนุญาตให้เข้าประเทศ ({be} พ.ศ. / {ce} ค.ศ.)",
+    "passportExpiredMsg": "หมดอายุไปแล้ว {days} วัน ({be} พ.ศ. / {ce} ค.ศ.)",
+    "thaiIdValidMsg": "เหลือ {days} วัน — ยังไม่หมดอายุ (ต่อบัตรล่วงหน้าได้ 60 วัน) ({be} พ.ศ. / {ce} ค.ศ.)",
+    "thaiIdWarnMsg": "เหลือ {days} วัน — อยู่ในช่วง 60 วันก่อนหมดอายุ สามารถยื่นขอทำบัตรใหม่ได้แล้ว ({be} พ.ศ. / {ce} ค.ศ.)",
+    "thaiIdExpiredMsg": "หมดอายุไปแล้ว {days} วัน — ติดต่อที่ว่าการอำเภอ/สำนักงานเขต/BMA Express ({be} พ.ศ. / {ce} ค.ศ.)",
+    "monthRefIntro": "แตะแถวเดือนใดก็ได้เพื่อนำไปใส่ในตัวแปลงด้านบน ลงท้าย -คม = 31 วัน · -ยน = 30 วัน · -พันธ์ = 28/29 วัน",
+    "colNum": "ลำดับ",
+    "colAbbr": "ตัวย่อ",
+    "colThai": "ชื่อไทย",
+    "colEn": "อังกฤษ",
+    "colDays": "วัน",
+    "disclaimerShort": "ใช้คำนวณอ้างอิงบนเครื่องเท่านั้น (เกณฑ์ประเทศไทย 2568–2569) ไม่ใช่คำปรึกษาทางกฎหมายหรือราชการ",
+    "rulesHeading": "เกณฑ์ปฏิทินและเอกสารราชการไทย (2568–2569)",
+    "rulesBody": "สูตรมาตรฐาน: พ.ศ. = ค.ศ. + 543 (เริ่มนับ 1 ม.ค. ตั้งแต่ พ.ศ. 2484) พ.ร.บ. บัตรประจำตัวประชาชน พ.ศ. 2554 กำหนดให้บุคคลสัญชาติไทยอายุ 7–70 ปีต้องมีบัตร อายุบัตร 8 ปีหมดอายุตรงวันเกิด ยื่นต่อได้ล่วงหน้า 60 วัน (อายุ 70 ปีขึ้นไปใช้ได้ตลอดชีวิต) ประมวลกฎหมายแพ่งและพาณิชย์ มาตรา 19 กำหนดบรรลุนิติภาวะที่ 20 ปีบริบูรณ์ (ทำพาสปอร์ต 10 ปีได้โดยไม่ต้องให้ผู้ปกครองยินยอม) และการเดินทางต่างประเทศส่วนใหญ่กำหนดให้พาสปอร์ตมีอายุเหลืออย่างน้อย 6 เดือน",
+    "regionHeading": "พื้นที่ที่รองรับและข้อจำกัดความรับผิดชอบ",
+    "regionNotice": "ออกแบบเฉพาะระบบพุทธศักราช (พ.ศ.) บัตรประชาชน และหนังสือเดินทางของประเทศไทย (TH) ประมวลผลบนอุปกรณ์ของคุณ 100% เพื่อใช้อ้างอิงเบื้องต้นเท่านั้น ไม่ใช่คำแนะนำทางกฎหมาย ตรวจคนเข้าเมือง ภาษี หรือการเงินอย่างเป็นทางการ",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "copyTemplate": "{thFull} ({thDay})\nพ.ศ.: {numBE} · ค.ศ.: {numCE} · ISO: {iso}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const BE_OFFSET = 543;
+const MIN_CE_YEAR = 1900;
+const MAX_CE_YEAR = 2200;
+
+const THAI_MONTHS = Object.freeze([
+  { num: 1, th: 'มกราคม', abbr: 'ม.ค.', en: 'January', enShort: 'Jan', days: 31, suffix: 'khom' },
+  { num: 2, th: 'กุมภาพันธ์', abbr: 'ก.พ.', en: 'February', enShort: 'Feb', days: 28, suffix: 'phan' },
+  { num: 3, th: 'มีนาคม', abbr: 'มี.ค.', en: 'March', enShort: 'Mar', days: 31, suffix: 'khom' },
+  { num: 4, th: 'เมษายน', abbr: 'เม.ย.', en: 'April', enShort: 'Apr', days: 30, suffix: 'yon' },
+  { num: 5, th: 'พฤษภาคม', abbr: 'พ.ค.', en: 'May', enShort: 'May', days: 31, suffix: 'khom' },
+  { num: 6, th: 'มิถุนายน', abbr: 'มิ.ย.', en: 'June', enShort: 'Jun', days: 30, suffix: 'yon' },
+  { num: 7, th: 'กรกฎาคม', abbr: 'ก.ค.', en: 'July', enShort: 'Jul', days: 31, suffix: 'khom' },
+  { num: 8, th: 'สิงหาคม', abbr: 'ส.ค.', en: 'August', enShort: 'Aug', days: 31, suffix: 'khom' },
+  { num: 9, th: 'กันยายน', abbr: 'ก.ย.', en: 'September', enShort: 'Sep', days: 30, suffix: 'yon' },
+  { num: 10, th: 'ตุลาคม', abbr: 'ต.ค.', en: 'October', enShort: 'Oct', days: 31, suffix: 'khom' },
+  { num: 11, th: 'พฤศจิกายน', abbr: 'พ.ย.', en: 'November', enShort: 'Nov', days: 30, suffix: 'yon' },
+  { num: 12, th: 'ธันวาคม', abbr: 'ธ.ค.', en: 'December', enShort: 'Dec', days: 31, suffix: 'khom' }
+]);
+
+const THAI_WEEKDAYS = Object.freeze([
+  { th: 'วันอาทิตย์', abbr: 'อา.', en: 'Sunday' },
+  { th: 'วันจันทร์', abbr: 'จ.', en: 'Monday' },
+  { th: 'วันอังคาร', abbr: 'อ.', en: 'Tuesday' },
+  { th: 'วันพุธ', abbr: 'พ.', en: 'Wednesday' },
+  { th: 'วันพฤหัสบดี', abbr: 'พฤ.', en: 'Thursday' },
+  { th: 'วันศุกร์', abbr: 'ศ.', en: 'Friday' },
+  { th: 'วันเสาร์', abbr: 'ส.', en: 'Saturday' }
+]);
+
+function clampInt(value, min, max, fallback) {
+  const n = Math.trunc(Number(value));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function isLeapYear(ceYear) {
+  const y = Math.trunc(Number(ceYear));
+  if (!Number.isFinite(y)) return false;
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+
+function daysInMonth(ceYear, month) {
+  const m = clampInt(month, 1, 12, 1);
+  if (m === 2) return isLeapYear(ceYear) ? 29 : 28;
+  return THAI_MONTHS[m - 1].days;
+}
+
+function beToCe(beYear) {
+  return Math.trunc(Number(beYear)) - BE_OFFSET;
+}
+
+function ceToBe(ceYear) {
+  return Math.trunc(Number(ceYear)) + BE_OFFSET;
+}
+
+function resolveCeYear(year, era) {
+  const raw = Math.trunc(Number(year));
+  if (!Number.isFinite(raw)) return 2026;
+  const ce = era === 'be' ? raw - BE_OFFSET : raw;
+  return Math.max(MIN_CE_YEAR, Math.min(MAX_CE_YEAR, ce));
+}
+
+function normalizeDateInput(input = {}) {
+  const era = input.era === 'ce' ? 'ce' : 'be';
+  const defaultYear = era === 'be' ? 2569 : 2026;
+  const ceYear = resolveCeYear(input.year ?? defaultYear, era);
+  const beYear = ceToBe(ceYear);
+  const month = clampInt(input.month ?? 1, 1, 12, 1);
+  const maxDay = daysInMonth(ceYear, month);
+  const day = clampInt(input.day ?? 1, 1, maxDay, 1);
+  return { era, ceYear, beYear, month, day, maxDay };
+}
+
+function convertDate(input = {}) {
+  const norm = normalizeDateInput(input);
+  const { era, ceYear, beYear, month, day, maxDay } = norm;
+  const mInfo = THAI_MONTHS[month - 1];
+  const utc = new Date(Date.UTC(ceYear, month - 1, day));
+  const weekdayIndex = utc.getUTCDay();
+  const wInfo = THAI_WEEKDAYS[weekdayIndex];
+  const leap = isLeapYear(ceYear);
+
+  return {
+    era,
+    beYear,
+    ceYear,
+    month,
+    day,
+    maxDay,
+    isLeap: leap,
+    weekdayIndex,
+    thWeekday: wInfo.th,
+    thWeekdayAbbr: wInfo.abbr,
+    enWeekday: wInfo.en,
+    thMonth: mInfo.th,
+    thMonthAbbr: mInfo.abbr,
+    enMonth: mInfo.en,
+    enMonthShort: mInfo.enShort,
+    thDateFull: `${day} ${mInfo.th} พ.ศ. ${beYear}`,
+    thDateShort: `${day} ${mInfo.abbr} ${beYear}`,
+    enDateFull: `${day} ${mInfo.en} ${ceYear}`,
+    enDateShort: `${day} ${mInfo.enShort} ${ceYear}`,
+    numericBE: `${pad2(day)}/${pad2(month)}/${beYear}`,
+    numericCE: `${pad2(day)}/${pad2(month)}/${ceYear}`,
+    isoDate: `${ceYear}-${pad2(month)}-${pad2(day)}`,
+    pre1941Note: ceYear < 1941 && month <= 3
+  };
+}
+
+function toUtcMs(ceYear, month, day) {
+  return Date.UTC(ceYear, month - 1, day);
+}
+
+function defaultRefDate() {
+  const now = new Date();
+  return {
+    ceYear: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate()
+  };
+}
+
+function evaluateAgeAndMilestones(birthInput = {}, refInput = defaultRefDate()) {
+  const birth = normalizeDateInput({
+    era: birthInput.era || 'be',
+    year: birthInput.year ?? (birthInput.era === 'ce' ? 1995 : 2538),
+    month: birthInput.month ?? 1,
+    day: birthInput.day ?? 1
+  });
+  const ref = normalizeDateInput({
+    era: 'ce',
+    year: refInput.ceYear ?? refInput.year ?? 2026,
+    month: refInput.month ?? 1,
+    day: refInput.day ?? 1
+  });
+
+  const birthMs = toUtcMs(birth.ceYear, birth.month, birth.day);
+  const refMs = toUtcMs(ref.ceYear, ref.month, ref.day);
+  const isFuture = birthMs > refMs;
+
+  let years = 0;
+  let months = 0;
+  let days = 0;
+
+  if (!isFuture) {
+    years = ref.ceYear - birth.ceYear;
+    months = ref.month - birth.month;
+    days = ref.day - birth.day;
+    if (days < 0) {
+      months -= 1;
+      const prevMonth = ref.month === 1 ? 12 : ref.month - 1;
+      const prevYear = ref.month === 1 ? ref.ceYear - 1 : ref.ceYear;
+      const prevMonthDays = daysInMonth(prevYear, prevMonth);
+      // Clamp birth day when borrowing from a shorter previous month
+      days = prevMonthDays - Math.min(birth.day, prevMonthDays) + ref.day;
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+  }
+
+  // Next birthday calculation (Feb 29 birthdays celebrate on Feb 28 in non-leap years)
+  let nextBdayYear = ref.ceYear;
+  let bdayDay = Math.min(birth.day, daysInMonth(nextBdayYear, birth.month));
+  let nextBdayMs = toUtcMs(nextBdayYear, birth.month, bdayDay);
+  if (nextBdayMs < refMs) {
+    nextBdayYear += 1;
+    bdayDay = Math.min(birth.day, daysInMonth(nextBdayYear, birth.month));
+    nextBdayMs = toUtcMs(nextBdayYear, birth.month, bdayDay);
+  }
+  const daysUntilBirthday = Math.round((nextBdayMs - refMs) / 86400000);
+
+  let idStatus = 'active'; // Thai National ID Act B.E. 2554: age 7-70 (8-yr renewal on birthday)
+  if (isFuture) idStatus = 'future';
+  else if (years < 7) idStatus = 'under7';
+  else if (years >= 70) idStatus = 'lifetime';
+
+  return {
+    birth,
+    ref,
+    isFuture,
+    years,
+    months,
+    days,
+    idStatus,
+    reached15: !isFuture && years >= 15,
+    reached18: !isFuture && years >= 18,
+    reached20: !isFuture && years >= 20,
+    nextBirthdayCE: `${nextBdayYear}-${pad2(birth.month)}-${pad2(bdayDay)}`,
+    nextBirthdayBE: `${pad2(bdayDay)}/${pad2(birth.month)}/${ceToBe(nextBdayYear)}`,
+    daysUntilBirthday
+  };
+}
+
+function addMonthsUtc(ceYear, month, day, addMonths) {
+  const totalMonths = (month - 1) + addMonths;
+  const targetYear = ceYear + Math.floor(totalMonths / 12);
+  const targetMonth = (totalMonths % 12) + 1;
+  const clampedDay = Math.min(day, daysInMonth(targetYear, targetMonth));
+  return toUtcMs(targetYear, targetMonth, clampedDay);
+}
+
+function evaluateExpiry(expInput = {}, docType = 'passport', refInput = defaultRefDate()) {
+  const type = docType === 'thaiId' ? 'thaiId' : 'passport';
+  const exp = normalizeDateInput({
+    era: expInput.era || 'be',
+    year: expInput.year ?? (expInput.era === 'ce' ? 2030 : 2573),
+    month: expInput.month ?? 1,
+    day: expInput.day ?? 1
+  });
+  const ref = normalizeDateInput({
+    era: 'ce',
+    year: refInput.ceYear ?? refInput.year ?? 2026,
+    month: refInput.month ?? 1,
+    day: refInput.day ?? 1
+  });
+
+  const expMs = toUtcMs(exp.ceYear, exp.month, exp.day);
+  const refMs = toUtcMs(ref.ceYear, ref.month, ref.day);
+  const daysRemaining = Math.round((expMs - refMs) / 86400000);
+
+  let status = 'valid';
+  if (daysRemaining < 0) {
+    status = 'expired';
+  } else if (type === 'passport') {
+    const sixMonthsOutMs = addMonthsUtc(ref.ceYear, ref.month, ref.day, 6);
+    if (expMs < sixMonthsOutMs) status = 'warn';
+  } else {
+    // Thai National ID card allows advance renewal within 60 days prior to expiry
+    if (daysRemaining <= 60) status = 'warn';
+  }
+
+  return {
+    docType: type,
+    exp,
+    ref,
+    daysRemaining,
+    status,
+    isoDate: `${exp.ceYear}-${pad2(exp.month)}-${pad2(exp.day)}`,
+    numericBE: `${pad2(exp.day)}/${pad2(exp.month)}/${exp.beYear}`,
+    numericCE: `${pad2(exp.day)}/${pad2(exp.month)}/${exp.ceYear}`
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    BE_OFFSET,
+    MIN_CE_YEAR,
+    MAX_CE_YEAR,
+    THAI_MONTHS,
+    THAI_WEEKDAYS,
+    isLeapYear,
+    daysInMonth,
+    beToCe,
+    ceToBe,
+    normalizeDateInput,
+    convertDate,
+    evaluateAgeAndMilestones,
+    evaluateExpiry
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'th-buddhist-year.language';
+const stateKey = 'th-buddhist-year.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+function makeDefaultState() {
+  const now = new Date();
+  const ceYear = Math.max(MIN_CE_YEAR, Math.min(MAX_CE_YEAR, now.getFullYear()));
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  return {
+    schemaVersion: 1,
+    dir: 'be',
+    ceYear,
+    month,
+    day,
+    activeTab: 'checker',
+    birthEra: 'be',
+    birthCeYear: 1995,
+    birthMonth: 6,
+    birthDay: 15,
+    docType: 'passport',
+    expEra: 'be',
+    expCeYear: ceYear + 1,
+    expMonth: month,
+    expDay: day
+  };
+}
+
+function normalizeState(raw) {
+  const base = makeDefaultState();
+  if (!raw || typeof raw !== 'object') return base;
+
+  const dir = raw.dir === 'ce' ? 'ce' : 'be';
+  const mainNorm = normalizeDateInput({
+    era: 'ce',
+    year: raw.ceYear ?? base.ceYear,
+    month: raw.month ?? base.month,
+    day: raw.day ?? base.day
+  });
+
+  const birthEra = raw.birthEra === 'ce' ? 'ce' : 'be';
+  const birthNorm = normalizeDateInput({
+    era: 'ce',
+    year: raw.birthCeYear ?? base.birthCeYear,
+    month: raw.birthMonth ?? base.birthMonth,
+    day: raw.birthDay ?? base.birthDay
+  });
+
+  const expEra = raw.expEra === 'ce' ? 'ce' : 'be';
+  const expNorm = normalizeDateInput({
+    era: 'ce',
+    year: raw.expCeYear ?? base.expCeYear,
+    month: raw.expMonth ?? base.expMonth,
+    day: raw.expDay ?? base.expDay
+  });
+
+  return {
+    schemaVersion: 1,
+    dir,
+    ceYear: mainNorm.ceYear,
+    month: mainNorm.month,
+    day: mainNorm.day,
+    activeTab: raw.activeTab === 'months' ? 'months' : 'checker',
+    birthEra,
+    birthCeYear: birthNorm.ceYear,
+    birthMonth: birthNorm.month,
+    birthDay: birthNorm.day,
+    docType: raw.docType === 'thaiId' ? 'thaiId' : 'passport',
+    expEra,
+    expCeYear: expNorm.ceYear,
+    expMonth: expNorm.month,
+    expDay: expNorm.day
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return makeDefaultState();
+    const parsed = JSON.parse(raw);
+    return normalizeState(parsed);
+  } catch {
+    return makeDefaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function populateMonthSelect(selectEl, includeDays) {
+  if (!selectEl) return;
+  const prev = selectEl.value;
+  selectEl.replaceChildren();
+  for (const m of THAI_MONTHS) {
+    const label = includeDays
+      ? `${String(m.num).padStart(2, '0')} · ${m.abbr} · ${m.enShort} (${m.num === 2 ? '28/29' : m.days})`
+      : `${String(m.num).padStart(2, '0')} · ${m.abbr} · ${m.enShort}`;
+    selectEl.add(new Option(label, String(m.num)));
+  }
+  if (prev) selectEl.value = prev;
+}
+
+populateMonthSelect(el('monthSelect'), true);
+populateMonthSelect(el('birthMonth'), false);
+populateMonthSelect(el('expMonth'), false);
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'th-buddhist-year', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    showToast(t.shareFailed);
+  };
+}
+
+function renderMonthTable() {
+  const table = el('monthTable');
+  if (!table) return;
+  const rows = [];
+  for (const m of THAI_MONTHS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'month-row';
+    btn.dataset.month = String(m.num);
+    btn.dataset.active = String(m.num === state.month);
+
+    const numCell = document.createElement('span');
+    numCell.className = 'num';
+    numCell.textContent = String(m.num).padStart(2, '0');
+
+    const abbrCell = document.createElement('strong');
+    abbrCell.textContent = m.abbr;
+
+    const thCell = document.createElement('span');
+    thCell.textContent = m.th;
+
+    const enCell = document.createElement('span');
+    enCell.className = 'muted';
+    enCell.textContent = m.en;
+
+    const daysCell = document.createElement('span');
+    daysCell.className = 'num';
+    daysCell.textContent = m.num === 2 ? '28/29' : String(m.days);
+
+    btn.append(numCell, abbrCell, thCell, enCell, daysCell);
+    btn.onclick = () => {
+      state = normalizeState({ ...state, month: m.num });
+      saveState();
+      render();
+      showToast(`${m.th} (${m.en})`, { durationMs: 1200 });
+    };
+    rows.push(btn);
+  }
+  table.replaceChildren(...rows);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+
+  const conv = convertDate({
+    era: 'ce',
+    year: state.ceYear,
+    month: state.month,
+    day: state.day
+  });
+
+  // Hero output
+  el('beYearOut').textContent = String(conv.beYear);
+  el('beDateOut').textContent = conv.thDateShort;
+  el('ceYearOut').textContent = String(conv.ceYear);
+  el('ceDateOut').textContent = conv.enDateShort;
+
+  const beBox = document.querySelector('.era-be');
+  const ceBox = document.querySelector('.era-ce');
+  if (beBox) beBox.classList.toggle('active-era', state.dir === 'be');
+  if (ceBox) ceBox.classList.toggle('active-era', state.dir === 'ce');
+
+  const leapPill = el('leapPill');
+  leapPill.dataset.status = conv.isLeap ? 'valid' : 'common';
+  leapPill.textContent = conv.isLeap ? t.leapBadge : t.commonBadge;
+
+  el('thaiFullOut').textContent = `${conv.thDateFull} · ${code === 'th' ? conv.thWeekday : conv.enWeekday}`;
+  el('formatsOut').textContent = `${conv.numericBE} · ${conv.numericCE} · ${conv.isoDate}`;
+  el('pre1941Hint').hidden = !conv.pre1941Note;
+
+  // Converter controls sync
+  for (const btn of document.querySelectorAll('[data-dir]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.dir === state.dir));
+  }
+
+  const yearInput = el('yearInput');
+  const displayYear = state.dir === 'be' ? conv.beYear : conv.ceYear;
+  yearInput.min = String(state.dir === 'be' ? MIN_CE_YEAR + BE_OFFSET : MIN_CE_YEAR);
+  yearInput.max = String(state.dir === 'be' ? MAX_CE_YEAR + BE_OFFSET : MAX_CE_YEAR);
+  if (document.activeElement !== yearInput) yearInput.value = String(displayYear);
+
+  el('monthSelect').value = String(conv.month);
+  const dayInput = el('dayInput');
+  dayInput.max = String(conv.maxDay);
+  if (document.activeElement !== dayInput) dayInput.value = String(conv.day);
+
+  // Tabs
+  const showChecker = state.activeTab !== 'months';
+  el('tabChecker').setAttribute('aria-selected', String(showChecker));
+  el('tabMonths').setAttribute('aria-selected', String(!showChecker));
+  el('panelChecker').hidden = !showChecker;
+  el('panelMonths').hidden = showChecker;
+
+  // Birth / Age checker
+  el('birthEraBtn').textContent = state.birthEra === 'be' ? t.eraToggleBe : t.eraToggleCe;
+  const birthYearEl = el('birthYear');
+  const birthDisplayYear = state.birthEra === 'be' ? ceToBe(state.birthCeYear) : state.birthCeYear;
+  birthYearEl.min = String(state.birthEra === 'be' ? MIN_CE_YEAR + BE_OFFSET : MIN_CE_YEAR);
+  birthYearEl.max = String(state.birthEra === 'be' ? MAX_CE_YEAR + BE_OFFSET : MAX_CE_YEAR);
+  if (document.activeElement !== birthYearEl) birthYearEl.value = String(birthDisplayYear);
+  el('birthMonth').value = String(state.birthMonth);
+  const birthDayEl = el('birthDay');
+  birthDayEl.max = String(daysInMonth(state.birthCeYear, state.birthMonth));
+  if (document.activeElement !== birthDayEl) birthDayEl.value = String(state.birthDay);
+
+  const ageRes = evaluateAgeAndMilestones({
+    era: 'ce',
+    year: state.birthCeYear,
+    month: state.birthMonth,
+    day: state.birthDay
+  });
+  if (ageRes.isFuture) {
+    el('ageOut').textContent = t.ageFuture;
+    el('idRuleOut').textContent = t.idCardRuleFuture;
+    el('nextBdayOut').textContent = '';
+  } else {
+    el('ageOut').textContent = t.ageSummary
+      .replace('{y}', String(ageRes.years))
+      .replace('{m}', String(ageRes.months))
+      .replace('{d}', String(ageRes.days));
+    const idRuleMap = {
+      under7: t.idCardRuleUnder7,
+      active: t.idCardRuleActive,
+      lifetime: t.idCardRuleLifetime
+    };
+    el('idRuleOut').textContent = idRuleMap[ageRes.idStatus] || '';
+    el('nextBdayOut').textContent = ageRes.daysUntilBirthday === 0
+      ? t.nextBirthdayToday.replace('{ce}', ageRes.nextBirthdayCE).replace('{be}', ageRes.nextBirthdayBE)
+      : t.nextBirthday
+          .replace('{ce}', ageRes.nextBirthdayCE)
+          .replace('{be}', ageRes.nextBirthdayBE)
+          .replace('{days}', String(ageRes.daysUntilBirthday));
+  }
+  el('ms15').dataset.reached = String(ageRes.reached15);
+  el('ms18').dataset.reached = String(ageRes.reached18);
+  el('ms20').dataset.reached = String(ageRes.reached20);
+
+  // Expiry checker
+  for (const btn of document.querySelectorAll('[data-doc]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.doc === state.docType));
+  }
+  el('expEraBtn').textContent = state.expEra === 'be' ? t.eraToggleBe : t.eraToggleCe;
+  const expYearEl = el('expYear');
+  const expDisplayYear = state.expEra === 'be' ? ceToBe(state.expCeYear) : state.expCeYear;
+  expYearEl.min = String(state.expEra === 'be' ? MIN_CE_YEAR + BE_OFFSET : MIN_CE_YEAR);
+  expYearEl.max = String(state.expEra === 'be' ? MAX_CE_YEAR + BE_OFFSET : MAX_CE_YEAR);
+  if (document.activeElement !== expYearEl) expYearEl.value = String(expDisplayYear);
+  el('expMonth').value = String(state.expMonth);
+  const expDayEl = el('expDay');
+  expDayEl.max = String(daysInMonth(state.expCeYear, state.expMonth));
+  if (document.activeElement !== expDayEl) expDayEl.value = String(state.expDay);
+
+  const expRes = evaluateExpiry({
+    era: 'ce',
+    year: state.expCeYear,
+    month: state.expMonth,
+    day: state.expDay
+  }, state.docType);
+
+  const expPill = el('expStatusPill');
+  expPill.dataset.status = expRes.status;
+  expPill.textContent = expRes.status === 'valid' ? t.statusValid
+    : expRes.status === 'warn' ? t.statusWarn : t.statusExpired;
+  el('expDatesOut').textContent = `${expRes.numericBE} BE · ${expRes.numericCE} CE`;
+
+  const msgKey = state.docType === 'passport'
+    ? (expRes.status === 'valid' ? 'passportValidMsg' : expRes.status === 'warn' ? 'passportWarnMsg' : 'passportExpiredMsg')
+    : (expRes.status === 'valid' ? 'thaiIdValidMsg' : expRes.status === 'warn' ? 'thaiIdWarnMsg' : 'thaiIdExpiredMsg');
+  el('expMsgOut').textContent = t[msgKey]
+    .replace('{days}', String(Math.abs(expRes.daysRemaining)))
+    .replace('{be}', expRes.numericBE)
+    .replace('{ce}', expRes.numericCE);
+
+  renderMonthTable();
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-dir]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, dir: btn.dataset.dir });
+    saveState();
+    render();
+  };
+}
+
+el('swapBtn').onclick = () => {
+  state = normalizeState({ ...state, dir: state.dir === 'be' ? 'ce' : 'be' });
+  saveState();
+  render();
+};
+
+el('todayBtn').onclick = () => {
+  const now = new Date();
+  state = normalizeState({
+    ...state,
+    ceYear: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate()
+  });
+  saveState();
+  render();
+};
+
+el('yearDown').onclick = () => {
+  state = normalizeState({ ...state, ceYear: state.ceYear - 1 });
+  saveState();
+  render();
+};
+
+el('yearUp').onclick = () => {
+  state = normalizeState({ ...state, ceYear: state.ceYear + 1 });
+  saveState();
+  render();
+};
+
+el('yearInput').oninput = () => {
+  const raw = Number(el('yearInput').value);
+  if (!Number.isFinite(raw)) return;
+  const ce = state.dir === 'be' ? beToCe(raw) : raw;
+  if (ce >= MIN_CE_YEAR && ce <= MAX_CE_YEAR) {
+    state = normalizeState({ ...state, ceYear: ce });
+    saveState();
+    render();
+  }
+};
+el('yearInput').onblur = () => {
+  el('yearInput').value = String(state.dir === 'be' ? ceToBe(state.ceYear) : state.ceYear);
+};
+
+el('monthSelect').onchange = () => {
+  state = normalizeState({ ...state, month: Number(el('monthSelect').value) });
+  saveState();
+  render();
+};
+
+el('dayInput').oninput = () => {
+  const raw = Number(el('dayInput').value);
+  if (Number.isFinite(raw) && raw >= 1) {
+    state = normalizeState({ ...state, day: raw });
+    saveState();
+    render();
+  }
+};
+el('dayInput').onblur = () => {
+  el('dayInput').value = String(state.day);
+};
+
+for (const btn of document.querySelectorAll('[data-preset-ce]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, ceYear: Number(btn.dataset.presetCe) });
+    saveState();
+    render();
+  };
+}
+
+el('tabChecker').onclick = () => {
+  state = normalizeState({ ...state, activeTab: 'checker' });
+  saveState();
+  render();
+};
+
+el('tabMonths').onclick = () => {
+  state = normalizeState({ ...state, activeTab: 'months' });
+  saveState();
+  render();
+};
+
+el('birthEraBtn').onclick = () => {
+  state = normalizeState({ ...state, birthEra: state.birthEra === 'be' ? 'ce' : 'be' });
+  saveState();
+  render();
+};
+
+el('birthYear').oninput = () => {
+  const raw = Number(el('birthYear').value);
+  if (!Number.isFinite(raw)) return;
+  const ce = state.birthEra === 'be' ? beToCe(raw) : raw;
+  if (ce >= MIN_CE_YEAR && ce <= MAX_CE_YEAR) {
+    state = normalizeState({ ...state, birthCeYear: ce });
+    saveState();
+    render();
+  }
+};
+el('birthYear').onblur = () => {
+  el('birthYear').value = String(state.birthEra === 'be' ? ceToBe(state.birthCeYear) : state.birthCeYear);
+};
+
+el('birthMonth').onchange = () => {
+  state = normalizeState({ ...state, birthMonth: Number(el('birthMonth').value) });
+  saveState();
+  render();
+};
+
+el('birthDay').oninput = () => {
+  const raw = Number(el('birthDay').value);
+  if (Number.isFinite(raw) && raw >= 1) {
+    state = normalizeState({ ...state, birthDay: raw });
+    saveState();
+    render();
+  }
+};
+el('birthDay').onblur = () => {
+  el('birthDay').value = String(state.birthDay);
+};
+
+for (const btn of document.querySelectorAll('[data-doc]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, docType: btn.dataset.doc });
+    saveState();
+    render();
+  };
+}
+
+el('expEraBtn').onclick = () => {
+  state = normalizeState({ ...state, expEra: state.expEra === 'be' ? 'ce' : 'be' });
+  saveState();
+  render();
+};
+
+el('expYear').oninput = () => {
+  const raw = Number(el('expYear').value);
+  if (!Number.isFinite(raw)) return;
+  const ce = state.expEra === 'be' ? beToCe(raw) : raw;
+  if (ce >= MIN_CE_YEAR && ce <= MAX_CE_YEAR) {
+    state = normalizeState({ ...state, expCeYear: ce });
+    saveState();
+    render();
+  }
+};
+el('expYear').onblur = () => {
+  el('expYear').value = String(state.expEra === 'be' ? ceToBe(state.expCeYear) : state.expCeYear);
+};
+
+el('expMonth').onchange = () => {
+  state = normalizeState({ ...state, expMonth: Number(el('expMonth').value) });
+  saveState();
+  render();
+};
+
+el('expDay').oninput = () => {
+  const raw = Number(el('expDay').value);
+  if (Number.isFinite(raw) && raw >= 1) {
+    state = normalizeState({ ...state, expDay: raw });
+    saveState();
+    render();
+  }
+};
+el('expDay').onblur = () => {
+  el('expDay').value = String(state.expDay);
+};
+
+el('copyResult').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const conv = convertDate({ era: 'ce', year: state.ceYear, month: state.month, day: state.day });
+  const text = t.copyTemplate
+    .replace('{thFull}', conv.thDateFull)
+    .replace('{thDay}', code === 'th' ? conv.thWeekday : conv.enWeekday)
+    .replace('{numBE}', conv.numericBE)
+    .replace('{numCE}', conv.numericCE)
+    .replace('{iso}', conv.isoDate);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = makeDefaultState();
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeState(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Thailand Buddhist Era (พ.ศ. = ค.ศ. + 543) bidirectional date converter, Thai ID &amp; passport expiry/age checker, and 12-month reference.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TH Buddhist Year (BE/CE)">
+  <meta property="og:description" content="Bidirectional Thai BE/CE date converter, Thai National ID &amp; passport expiry/age checker, and Thai month reference offline.">
+  <title>TH Buddhist Year (BE/CE)</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">TH Buddhist Year</strong>
+          <span class="region-badge" data-text="regionBadge">TH Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroModeLabel">BE ⇄ CE Converter</span>
+        <div class="hero-badges">
+          <span id="leapPill" class="status-pill" data-status="common">365-day Year</span>
+          <button id="todayBtn" type="button" class="pill-action" data-text="todayBtn">Today</button>
+        </div>
+      </div>
+
+      <div class="era-pair">
+        <div class="era-box era-be">
+          <span class="era-tag" data-text="beLabel">Buddhist Era (BE / พ.ศ.)</span>
+          <output id="beYearOut" class="era-year num" dir="ltr">2569</output>
+          <span id="beDateOut" class="era-sub num">27 ธ.ค. 2569</span>
+        </div>
+        <button id="swapBtn" type="button" class="swap-btn" aria-label="Swap BE and CE">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/>
+          </svg>
+        </button>
+        <div class="era-box era-ce">
+          <span class="era-tag" data-text="ceLabel">Common Era (CE / ค.ศ.)</span>
+          <output id="ceYearOut" class="era-year num" dir="ltr">2026</output>
+          <span id="ceDateOut" class="era-sub num">27 Dec 2026</span>
+        </div>
+      </div>
+
+      <div class="hero-details">
+        <div class="detail-row">
+          <span class="muted" data-text="fullThaiLabel">Thai official date</span>
+          <strong id="thaiFullOut" class="detail-val">27 ธันวาคม พ.ศ. 2569 · วันอาทิตย์</strong>
+        </div>
+        <div class="detail-row">
+          <span class="muted" data-text="formatsLabel">Standard formats</span>
+          <span id="formatsOut" class="num detail-mono" dir="ltr">27/12/2569 · 27/12/2026 · 2026-12-27</span>
+        </div>
+      </div>
+
+      <p id="pre1941Hint" class="note-banner" hidden data-text="pre1941Note"></p>
+
+      <div class="action-row">
+        <button id="copyResult" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copyResult">Copy date</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="dirLabel">Input era</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-dir="be" data-text="dirBe2ce">BE → CE (พ.ศ. → ค.ศ.)</button>
+          <button type="button" class="mode-btn" data-dir="ce" data-text="dirCe2be">CE → BE (ค.ศ. → พ.ศ.)</button>
+        </div>
+      </div>
+
+      <div class="date-inputs">
+        <div class="field year-field">
+          <label for="yearInput" class="label" data-text="yearLabel">Year</label>
+          <div class="stepper">
+            <button id="yearDown" type="button" aria-label="-1">−1</button>
+            <input id="yearInput" type="number" inputmode="numeric" min="1900" max="2743" step="1" value="2569">
+            <button id="yearUp" type="button" aria-label="+1">+1</button>
+          </div>
+        </div>
+
+        <div class="field month-field">
+          <label for="monthSelect" class="label" data-text="monthLabel">Month</label>
+          <select id="monthSelect"></select>
+        </div>
+
+        <div class="field day-field">
+          <label for="dayInput" class="label" data-text="dayLabel">Day</label>
+          <input id="dayInput" type="number" inputmode="numeric" min="1" max="31" step="1" value="27">
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="muted" data-text="presetLabel">Quick years</span>
+        <div class="pill-row">
+          <button type="button" class="pill-sm num" data-preset-ce="2025">2568 / 2025</button>
+          <button type="button" class="pill-sm num" data-preset-ce="2026">2569 / 2026</button>
+          <button type="button" class="pill-sm num" data-preset-ce="2027">2570 / 2027</button>
+          <button type="button" class="pill-sm num" data-preset-ce="2000">2543 / 2000</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card tools-card">
+      <div class="tab-row" role="tablist">
+        <button id="tabChecker" type="button" class="tab-btn" role="tab" aria-selected="true" data-text="tabChecker">ID / Passport &amp; Age</button>
+        <button id="tabMonths" type="button" class="tab-btn" role="tab" aria-selected="false" data-text="tabMonths">Thai 12 Months</button>
+      </div>
+
+      <div id="panelChecker" class="tab-panel">
+        <div class="sub-block">
+          <div class="sub-head">
+            <h2 class="sub-title" data-text="birthHeading">Birth Date → Age &amp; Thai Milestones</h2>
+            <button id="birthEraBtn" type="button" class="era-chip num">BE (พ.ศ.)</button>
+          </div>
+          <div class="mini-date-grid">
+            <input id="birthYear" type="number" inputmode="numeric" min="1900" max="2743" step="1" value="2538" aria-label="Birth year">
+            <select id="birthMonth" aria-label="Birth month"></select>
+            <input id="birthDay" type="number" inputmode="numeric" min="1" max="31" step="1" value="15" aria-label="Birth day">
+          </div>
+          <div class="result-box">
+            <strong id="ageOut" class="num"></strong>
+            <span id="idRuleOut" class="muted"></span>
+            <span id="nextBdayOut" class="muted num"></span>
+            <div class="milestone-chips">
+              <span id="ms15" class="ms-chip" data-text="milestone15">15+ Youth / Bank ID</span>
+              <span id="ms18" class="ms-chip" data-text="milestone18">18+ License / Labor</span>
+              <span id="ms20" class="ms-chip" data-text="milestone20">20+ Legal Majority (Passport)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-block">
+          <div class="sub-head">
+            <h2 class="sub-title" data-text="docHeading">Expiry Date → Thai ID / Passport Check</h2>
+            <button id="expEraBtn" type="button" class="era-chip num">BE (พ.ศ.)</button>
+          </div>
+          <div class="doc-row" role="group">
+            <button type="button" class="mode-btn" data-doc="passport" data-text="docPassport">Passport (6-mo rule)</button>
+            <button type="button" class="mode-btn" data-doc="thaiId" data-text="docThaiId">Thai ID (60-day renew)</button>
+          </div>
+          <div class="mini-date-grid">
+            <input id="expYear" type="number" inputmode="numeric" min="1900" max="2743" step="1" value="2570" aria-label="Expiry year">
+            <select id="expMonth" aria-label="Expiry month"></select>
+            <input id="expDay" type="number" inputmode="numeric" min="1" max="31" step="1" value="15" aria-label="Expiry day">
+          </div>
+          <div class="result-box exp-box">
+            <div class="exp-head">
+              <span id="expStatusPill" class="status-pill" data-status="valid">Valid</span>
+              <span id="expDatesOut" class="muted num" dir="ltr"></span>
+            </div>
+            <p id="expMsgOut" class="exp-msg"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="panelMonths" class="tab-panel" hidden>
+        <p class="muted" data-text="monthRefIntro"></p>
+        <div class="month-table-head">
+          <span data-text="colNum">#</span>
+          <span data-text="colAbbr">Abbr.</span>
+          <span data-text="colThai">Thai</span>
+          <span data-text="colEn">English</span>
+          <span data-text="colDays">Days</span>
+        </div>
+        <div id="monthTable" class="month-table"></div>
+      </div>
+
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Thai Calendar &amp; Document Constants (2025–2026)</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="th-buddhist-year.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=th-buddhist-year&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
