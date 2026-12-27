@@ -48,3 +48,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs th-buddhist-year
 ## 已知限制與下一步
 - 1941 年（พ.ศ. 2484）前泰國曾以 4 月 1 日為新年（1889–1940）；工具維持現代 `พ.ศ. = ค.ศ. + 543` 主計算並於輸入落於 1941 年前 1–3 月時顯示提醒。
 - 待轉正（移除 `Beta`）前須補齊全 18 語系產品內文 UI 翻譯並通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:51:31.467Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/th-buddhist-year（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/th-buddhist-year/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs th-buddhist-year --sync --queue` 投遞至 `webApps` 待合批收錄。
